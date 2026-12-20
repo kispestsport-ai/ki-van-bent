@@ -152,7 +152,10 @@ def muszak_ido(b: Bejegyzes, beall: dict, tz: ZoneInfo) -> tuple[datetime, datet
     if not sz:
         return None
     hossz = b.ora if b.ora and b.ora > 0 else sz.get("hossz", 8)
-    if "kezd" in sz:
+    if "kezd_hosszu" in sz and hossz >= 10:
+        kezd = datetime.combine(b.nap, _hhmm(sz["kezd_hosszu"]), tz)
+        veg = kezd + timedelta(hours=hossz)
+    elif "kezd" in sz:
         kezd = datetime.combine(b.nap, _hhmm(sz["kezd"]), tz)
         veg = kezd + timedelta(hours=hossz)
     else:
