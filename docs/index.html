@@ -71,6 +71,9 @@ main{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
 .palya h2::before{content:"";width:4px;background:var(--szin);flex:0 0 4px}
 .bent{margin-top:8px;display:flex;flex-direction:column;gap:3px}
 .bent .nev{font-weight:700;font-size:1.06rem}
+a.nev{color:inherit;text-decoration:underline;text-decoration-color:var(--szin);text-underline-offset:3px}
+.tel{font-size:.82rem;color:var(--szin);margin-left:6px;white-space:nowrap;text-decoration:none}
+.palya h2 a.tel{font-family:var(--szoveg);text-transform:none;letter-spacing:0;font-weight:500;align-self:center}
 .bent .meddig{color:var(--sz60);font-size:.85rem;font-weight:400;white-space:nowrap}
 .senki,.kesobb{color:var(--sz60);font-size:.92rem}
 .jel{font-size:.8rem;font-weight:500;margin-left:6px;padding:1px 7px;border-radius:2px 9px 9px 2px;white-space:nowrap}
@@ -280,6 +283,21 @@ function kartyaAllapot(most) {
   return m;
 }
 
+function telSzam(nev, reszleg) {
+  const t = adat.telefon || {};
+  return (t.szemely || {})[nev] || (t.reszleg || {})[reszleg] || null;
+}
+function szep(szam) {
+  const m = szam.replace(/\s/g, "").match(/^\+36(\d{2})(\d{3})(\d{4})$/);
+  return m ? `${m[1]} ${m[2]} ${m[3]}` : szam;
+}
+function hivhato(nev, reszleg, cls) {
+  const szam = telSzam(nev, reszleg);
+  if (!szam) return el("span", cls, nev);
+  const a = el("a", cls, nev); a.href = "tel:" + szam.replace(/\s/g, ""); a.title = "Hívás: " + szep(szam);
+  return a;
+}
+
 function napKezdete(d) { const x = new Date(d); x.setHours(0,0,0,0); return x; }
 function isoNap(d) { const x = new Date(d.getTime() - d.getTimezoneOffset()*60000); return x.toISOString().slice(0,10); }
 
@@ -330,12 +348,17 @@ function rajzol() {
 
     const p = el("section", "palya");
     const bal = el("div");
-    bal.append(el("h2", null, nev));
+    const h2 = el("h2", null, nev);
+    const rszam = ((adat.telefon || {}).reszleg || {})[nev];
+    if (rszam) { const a = el("a", "tel", szep(rszam)); a.href = "tel:" + rszam.replace(/\s/g, ""); h2.append(a); }
+    bal.append(h2);
     const lista = el("div", "bent");
     if (bent.length) {
       for (const m of bent) {
         const sor = el("div");
-        sor.append(el("span", "nev", adat.nevek[m.n]), " ", el("span", "meddig", hu.format(m.vd) + "-ig"));
+        const sajat = ((adat.telefon || {}).szemely || {})[adat.nevek[m.n]];
+        sor.append(hivhato(adat.nevek[m.n], nev, "nev"), " ", el("span", "meddig", hu.format(m.vd) + "-ig"));
+        if (sajat) { const a = el("a", "tel", szep(sajat)); a.href = "tel:" + sajat.replace(/\s/g, ""); sor.append(a); }
         if (ka) {
           const st = ka.get(m.n);
           if (st && st.bent) sor.append(el("span", "jel ok", "belépett " + hu.format(st.ido)));
