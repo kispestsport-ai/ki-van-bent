@@ -1,79 +1,361 @@
 {
   "_megjegyzes": "Nevet és táblaazonosítót ide ne írj, azok a BEALLITASOK_TITKOS titokba kerülnek. Az időpontokat itt lehet javítani.",
-
   "idozona": "Europe/Budapest",
   "so": "kispesti-uszoda-kidolgozik-v1",
   "iteracio": 310000,
   "elore_napok": 35,
-
-  "havi_lapok": ["JANUÁR", "FEBRUÁR", "MÁRCIUS", "ÁPRILIS", "MÁJUS", "JÚNIUS",
-                 "JÚLIUS", "AUGUSZTUS", "SZEPTEMBER", "OKTÓBER", "NOVEMBER", "DECEMBER"],
-  "szabadsag_lapok": ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-                      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
-
-  "blokkok": [
-    {"minta": "^G[ÉE]P",            "kulcs": "gepesz",  "telephely": "Uszoda",          "reszleg": "Gépész"},
-    {"minta": "^USZODAMESTER",      "kulcs": "um",      "telephely": "Uszoda",          "reszleg": "Uszodamester"},
-    {"minta": "^(KABIN|JEGYKEZEL)", "kulcs": "kabin",   "telephely": "Uszoda",          "reszleg": "Kabin, takarítás"},
-    {"minta": "^P[ÉE]NZT",          "kulcs": "penztar", "telephely": "Uszoda",          "reszleg": "Pénztár"},
-    {"minta": "^TICHY",             "kulcs": "tichy",   "telephely": "Tichy",           "reszleg": "Tichy"},
-    {"minta": "^(K[ÁA]PTALAN|\\d{4}\\.)", "kulcs": "kaptalan", "telephely": "Káptalanfüred", "reszleg": "Káptalanfüred"}
+  "havi_lapok": [
+    "JANUÁR",
+    "FEBRUÁR",
+    "MÁRCIUS",
+    "ÁPRILIS",
+    "MÁJUS",
+    "JÚNIUS",
+    "JÚLIUS",
+    "AUGUSZTUS",
+    "SZEPTEMBER",
+    "OKTÓBER",
+    "NOVEMBER",
+    "DECEMBER"
   ],
-
+  "szabadsag_lapok": [
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC"
+  ],
+  "blokkok": [
+    {
+      "minta": "^G[ÉE]P",
+      "kulcs": "gepesz",
+      "telephely": "Uszoda",
+      "reszleg": "Gépész"
+    },
+    {
+      "minta": "^USZODAMESTER",
+      "kulcs": "um",
+      "telephely": "Uszoda",
+      "reszleg": "Uszodamester"
+    },
+    {
+      "minta": "^(KABIN|JEGYKEZEL)",
+      "kulcs": "kabin",
+      "telephely": "Uszoda",
+      "reszleg": "Kabin, takarítás"
+    },
+    {
+      "minta": "^P[ÉE]NZT",
+      "kulcs": "penztar",
+      "telephely": "Uszoda",
+      "reszleg": "Pénztár"
+    },
+    {
+      "minta": "^TICHY",
+      "kulcs": "tichy",
+      "telephely": "Tichy",
+      "reszleg": "Tichy"
+    },
+    {
+      "minta": "^(K[ÁA]PTALAN|\\d{4}\\.)",
+      "kulcs": "kaptalan",
+      "telephely": "Káptalanfüred",
+      "reszleg": "Káptalanfüred"
+    }
+  ],
   "kod_blokk": {
     "_megjegyzes": "Ha valaki több blokkban is szerepel, a kód eleje dönti el, hol jelenjen meg.",
     "UM": "um",
     "K": "kabin",
-    "T": "tichy"
+    "T": "tichy",
+    "G": "gepesz",
+    "P": "penztar",
+    "KAC": "tichy"
   },
-
   "kodok": {
-    "_megjegyzes": "kezd: a műszak kezdete; vege: a műszak vége (ilyenkor a kezdést az óraszám adja); hossz: ha a táblában nincs óraszám. A blokkhoz írt érték felülírja az általánosat.",
+    "_megjegyzes": "kezd: a műszak kezdete; vege: a műszak vége (ilyenkor a kezdést az óraszám adja); hossz: ha a táblában nincs óraszám; kezd_hosszu: kezdés 10 óránál hosszabb műszaknál. A blokkhoz írt érték felülírja az általánosat. Az időpontok az OLM Monitor valós kártyás be- és kilépéseihez igazítva (2026.12.15-20.), mert az OLM beosztáskódjai (Beállítás, Beosztás kód) ettől 25-45 perccel eltérnek.",
     "altalanos": {
-      "DE":   {"kezd": "06:00", "hossz": 8,  "cimke": "délelőtt"},
-      "DU":   {"vege": "21:30", "hossz": 8,  "cimke": "délután"},
-      "N":    {"kezd": "07:00", "hossz": 12, "cimke": "nappal"},
-      "É":    {"kezd": "19:00", "hossz": 12, "cimke": "éjszaka"},
-      "NÉ":   {"kezd": "07:00", "hossz": 24, "cimke": "24 órás"},
-      "KDE":  {"kezd": "06:00", "hossz": 8,  "cimke": "kabin, délelőtt"},
-      "KDU":  {"vege": "21:30", "hossz": 8,  "cimke": "kabin, délután"},
-      "KN":   {"kezd": "07:00", "hossz": 12, "cimke": "kabin, nappal"},
-      "UMDE": {"kezd": "06:00", "hossz": 8.5, "cimke": "uszodamester, délelőtt"},
-      "UMDU": {"vege": "21:30", "hossz": 9,  "cimke": "uszodamester, délután"},
-      "UMN":  {"kezd": "07:00", "hossz": 12, "cimke": "uszodamester, nappal"},
-      "T":    {"kezd": "08:00", "hossz": 6,  "cimke": "Tichy"}
+      "DE": {
+        "kezd": "06:00",
+        "hossz": 8,
+        "cimke": "délelőtt"
+      },
+      "DU": {
+        "vege": "21:30",
+        "hossz": 8,
+        "cimke": "délután"
+      },
+      "N": {
+        "kezd": "07:00",
+        "hossz": 12,
+        "cimke": "nappal"
+      },
+      "É": {
+        "kezd": "19:00",
+        "hossz": 12,
+        "cimke": "éjszaka"
+      },
+      "NÉ": {
+        "kezd": "07:00",
+        "hossz": 24,
+        "cimke": "24 órás"
+      },
+      "KDE": {
+        "kezd": "05:30",
+        "hossz": 8,
+        "cimke": "kabin, délelőtt"
+      },
+      "KDU": {
+        "vege": "21:30",
+        "hossz": 8,
+        "cimke": "kabin, délután"
+      },
+      "KN": {
+        "kezd": "07:00",
+        "hossz": 12,
+        "cimke": "kabin, nappal"
+      },
+      "UMDE": {
+        "kezd": "05:30",
+        "hossz": 8.5,
+        "cimke": "uszodamester, délelőtt"
+      },
+      "UMDU": {
+        "vege": "22:00",
+        "hossz": 9,
+        "cimke": "uszodamester, délután"
+      },
+      "UMN": {
+        "kezd": "07:00",
+        "hossz": 12,
+        "cimke": "uszodamester, nappal"
+      },
+      "T": {
+        "kezd": "08:00",
+        "hossz": 6,
+        "cimke": "Tichy"
+      },
+      "GN": {
+        "kezd": "07:00",
+        "hossz": 12.0,
+        "cimke": "gépész, nappal"
+      },
+      "GÉ": {
+        "kezd": "19:00",
+        "hossz": 12,
+        "cimke": "gépész, éjszaka"
+      },
+      "GDE": {
+        "kezd": "07:00",
+        "hossz": 6.0,
+        "cimke": "gépész, délelőtt"
+      },
+      "GDU": {
+        "kezd": "13:00",
+        "hossz": 6.0,
+        "cimke": "gépész, délután"
+      },
+      "PDE": {
+        "kezd": "06:00",
+        "hossz": 8.0,
+        "cimke": "pénztár, délelőtt"
+      },
+      "PDU": {
+        "kezd": "12:30",
+        "hossz": 8.0,
+        "cimke": "pénztár, délután"
+      },
+      "PN": {
+        "kezd": "07:00",
+        "hossz": 12.0,
+        "cimke": "pénztár, nappal"
+      },
+      "KAC": {
+        "kezd": "07:00",
+        "hossz": 8.0,
+        "cimke": "Tichy"
+      },
+      "KACR": {
+        "kezd": "07:00",
+        "hossz": 4.0,
+        "cimke": "Tichy, reggel"
+      },
+      "KACN": {
+        "kezd": "11:00",
+        "hossz": 10.0,
+        "cimke": "Tichy, napközben"
+      },
+      "KUT": {
+        "kezd": "06:00",
+        "hossz": 11.0,
+        "cimke": "kültéri"
+      },
+      "KÜHP": {
+        "kezd": "10:30",
+        "hossz": 9.0,
+        "cimke": "külső medence"
+      },
+      "KÜHÉ": {
+        "kezd": "07:30",
+        "hossz": 12.0,
+        "cimke": "külső medence"
+      },
+      "8430": {
+        "kezd": "08:00",
+        "hossz": 8.5,
+        "cimke": "irodai munkaidő"
+      },
+      "814": {
+        "kezd": "08:00",
+        "hossz": 6.0,
+        "cimke": "irodai munkaidő"
+      },
+      "816": {
+        "kezd": "08:00",
+        "hossz": 8.0,
+        "cimke": "irodai munkaidő"
+      }
     },
     "blokk": {
-      "gepesz":  {"N": {"kezd": "07:00", "hossz": 12, "cimke": "nappal"}},
-      "penztar": {"DU": {"vege": "20:00", "hossz": 8, "cimke": "délután"}},
-      "tichy":   {"DE": {"kezd": "07:00", "hossz": 8, "cimke": "délelőtt"},
-                  "DU": {"vege": "22:00", "hossz": 8, "cimke": "délután"},
-                  "N":  {"kezd": "08:00", "hossz": 8, "cimke": "nappal"}}
+      "gepesz": {
+        "N": {
+          "kezd": "07:00",
+          "hossz": 12,
+          "cimke": "nappal"
+        }
+      },
+      "um": {
+        "DE": {
+          "kezd": "05:30",
+          "hossz": 8.5,
+          "cimke": "délelőtt"
+        },
+        "DU": {
+          "vege": "22:00",
+          "hossz": 9,
+          "cimke": "délután"
+        },
+        "N": {
+          "kezd": "07:00",
+          "hossz": 12,
+          "cimke": "nappal"
+        }
+      },
+      "kabin": {
+        "DE": {
+          "kezd": "05:30",
+          "hossz": 8,
+          "cimke": "délelőtt"
+        },
+        "DU": {
+          "vege": "21:30",
+          "hossz": 8,
+          "cimke": "délután"
+        },
+        "N": {
+          "kezd": "07:00",
+          "hossz": 12,
+          "cimke": "nappal"
+        }
+      },
+      "penztar": {
+        "DE": {
+          "kezd": "05:15",
+          "hossz": 8,
+          "cimke": "délelőtt"
+        },
+        "DU": {
+          "vege": "20:15",
+          "hossz": 8,
+          "cimke": "délután"
+        },
+        "N": {
+          "kezd": "06:15",
+          "hossz": 12,
+          "cimke": "nappal"
+        }
+      },
+      "tichy": {
+        "DE": {
+          "kezd": "07:00",
+          "hossz": 8,
+          "cimke": "délelőtt"
+        },
+        "DU": {
+          "vege": "21:00",
+          "hossz": 8,
+          "cimke": "délután"
+        },
+        "N": {
+          "kezd": "08:00",
+          "kezd_hosszu": "07:00",
+          "hossz": 8,
+          "cimke": "nappal"
+        }
+      }
     }
   },
-
-  "szabadsag_kodok": ["SZ"],
-  "tavol_kodok": ["B", "BSZ", "TP", "FN", "TK"],
-  "ures_kodok": ["0", "-", "X"],
-
+  "szabadsag_kodok": [
+    "SZ"
+  ],
+  "tavol_kodok": [
+    "B",
+    "BSZ",
+    "TP",
+    "FN",
+    "TK"
+  ],
+  "ures_kodok": [
+    "0",
+    "-",
+    "X"
+  ],
   "irodai_munkaido": {
-    "het": {"kezd": "08:00", "vege": "16:30"},
-    "pentek": {"kezd": "08:00", "vege": "14:00"}
+    "het": {
+      "kezd": "08:00",
+      "vege": "16:30"
+    },
+    "pentek": {
+      "kezd": "08:00",
+      "vege": "14:00"
+    }
   },
-
   "unnepnapok": [
-    "2026-12-24", "2026-12-25", "2026-12-26",
-    "2027-01-01", "2027-03-15", "2027-03-26", "2027-03-29", "2027-05-01",
-    "2027-05-17", "2027-08-20", "2027-10-23", "2027-11-01",
-    "2027-12-24", "2027-12-25", "2027-12-26"
+    "2026-12-24",
+    "2026-12-25",
+    "2026-12-26",
+    "2027-01-01",
+    "2027-03-15",
+    "2027-03-26",
+    "2027-03-29",
+    "2027-05-01",
+    "2027-05-17",
+    "2027-08-20",
+    "2027-10-23",
+    "2027-11-01",
+    "2027-12-24",
+    "2027-12-25",
+    "2027-12-26"
   ],
   "athelyezett_munkanapok": [],
-
-  "mindig_kell": ["gepesz"],
-
+  "mindig_kell": [
+    "gepesz"
+  ],
   "olm": {
     "_megjegyzes": "Az OLM Monitor olvasóinak neve és a telephely. Az ismeretlen olvasó az Egyéb telephelyre kerül.",
-    "olvasok": {"Épület": "Uszoda", "Katona József u.": "Tichy"},
+    "olvasok": {
+      "Épület": "Uszoda",
+      "Gazdasági épület": "Uszoda",
+      "Katona József u.": "Tichy",
+      "Balaton Almádi recepció": "Káptalanfüred"
+    },
     "vissza_ora": 26,
     "friss_perc": 45,
     "keses_perc": 20
