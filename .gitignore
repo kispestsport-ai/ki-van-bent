@@ -1,0 +1,6 @@
+# nevek, táblaazonosítók, kulcsok: ezek csak GitHub titokként léteznek
+titkos_beallitasok*.json
+*service*account*.json
+tests/minta/
+docs/adat.enc
+__pycache__/
