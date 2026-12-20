@@ -1,5 +1,0 @@
-google-auth>=2.30
-requests>=2.32
-cryptography>=42
-tzdata
-playwright>=1.45
