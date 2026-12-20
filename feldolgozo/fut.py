@@ -167,7 +167,12 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
             "kell": kulcs in beall.get("mindig_kell", []),
         }
 
+    tel = titkos.get("telefonok", {})
     return {
+        "telefon": {
+            "reszleg": {k: v for k, v in tel.get("reszleg", {}).items() if not k.startswith("_")},
+            "szemely": {k: v for k, v in tel.get("szemely", {}).items() if not k.startswith("_")},
+        },
         "frissitve": most.isoformat(timespec="minutes"),
         "forras": forrasok,
         "nevek": nevek,
