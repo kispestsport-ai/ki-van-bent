@@ -1,1 +1,65 @@
+name: Beosztás frissítése
 
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # tízpercenként (terhelés idején a GitHub késhet)
+  workflow_dispatch: {}        # kézi indítás az Actions fülön
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  frissit:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - name: Be vannak-e állítva a titkok?
+        id: titkok
+        env:
+          VAN: ${{ secrets.OLDAL_JELSZO != '' && secrets.BEALLITASOK_TITKOS != '' && secrets.GOOGLE_SERVICE_ACCOUNT != '' }}
+        run: |
+          echo "kesz=$VAN" >> "$GITHUB_OUTPUT"
+          if [ "$VAN" != "true" ]; then echo "::notice::Még hiányzik egy titok (OLDAL_JELSZO, BEALLITASOK_TITKOS, GOOGLE_SERVICE_ACCOUNT), ezért most nincs frissítés."; fi
+
+      - uses: actions/checkout@v4
+        if: steps.titkok.outputs.kesz == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.titkok.outputs.kesz == 'true'
+        with:
+          python-version: "3.12"
+
+      - run: pip install -r requirements.txt
+        if: steps.titkok.outputs.kesz == 'true'
+
+      - name: Háttérböngésző az OLM-hez
+        if: steps.titkok.outputs.kesz == 'true'
+        run: python -m playwright install --with-deps chromium
+
+      - name: Beosztás kiolvasása és titkosítása
+        if: steps.titkok.outputs.kesz == 'true'
+        env:
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+          BEALLITASOK_TITKOS: ${{ secrets.BEALLITASOK_TITKOS }}
+          OLDAL_JELSZO: ${{ secrets.OLDAL_JELSZO }}
+          OLM_EMAIL: ${{ secrets.OLM_EMAIL }}
+          OLM_JELSZO: ${{ secrets.OLM_JELSZO }}
+        run: python -m feldolgozo.fut
+
+      - uses: actions/configure-pages@v5
+        if: steps.titkok.outputs.kesz == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.titkok.outputs.kesz == 'true'
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+        if: steps.titkok.outputs.kesz == 'true'
