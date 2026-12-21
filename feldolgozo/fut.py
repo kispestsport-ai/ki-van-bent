@@ -103,6 +103,12 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
         b.nev = alias.get(b.nev, b.nev)
     szabadsag = {alias.get(n, n): d for n, d in szabadsag.items()}
 
+    rejtett = set(titkos.get("rejtett", []))
+    bejegyzesek = [b for b in bejegyzesek if b.nev not in rejtett]
+    szabadsag = {n: d for n, d in szabadsag.items() if n not in rejtett}
+    irodai = [f for f in irodai if f["nev"] not in rejtett]
+    irodai_nevek = {f["nev"] for f in irodai}
+
     e = feldolgoz(bejegyzesek, beall)
     if e.ismeretlen:
         megjegyzesek.append("Ismeretlen kód a beosztásban: " + ", ".join(sorted(e.ismeretlen)) + ".")
@@ -128,7 +134,7 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
     def hova(nev: str, blokk: str) -> str:
         return "iroda:" + nev if nev in irodai_nevek else blokk
 
-    nevek = sorted({m.nev for m in muszakok} | {t[0] for t in tavollet})
+    nevek = sorted({m.nev for m in muszakok} | {t[0] for t in tavollet} | irodai_nevek)
     idx = {n: i for i, n in enumerate(nevek)}
     hasznalt_blokkok: dict[str, int] = {}
 
@@ -157,6 +163,7 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
     ]
     for b in beall["blokkok"]:
         b_idx(b["kulcs"])  # minden részleg látszódjon, akkor is, ha épp üres
+    otthon = {idx[f["nev"]]: b_idx(f["blokk"]) for f in irodai}
 
     blokkok = [None] * len(hasznalt_blokkok)
     for kulcs, i in hasznalt_blokkok.items():
@@ -175,6 +182,7 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
             "szemely": {k: v for k, v in tel.get("szemely", {}).items() if not k.startswith("_")},
         },
         "irodai_munkaido": beall["irodai_munkaido"],
+        "otthon": otthon,
         "frissitve": most.isoformat(timespec="minutes"),
         "forras": forrasok,
         "nevek": nevek,
@@ -194,9 +202,12 @@ def kartya_hozzaadasa(adat: dict, esemenyek: list[Esemeny] | None, beall: dict, 
     nevek = adat["nevek"]
     idx = {n: i for i, n in enumerate(nevek)}
     ki = []
+    rejtett = set(titkos.get("rejtett", []))
     for e in sorted(esemenyek, key=lambda x: x.ido):
         nev = tiszta_nev(e.nev)
         nev = alias.get(nev, nev)
+        if nev in rejtett:
+            continue
         if nev not in idx:
             idx[nev] = len(nevek)
             nevek.append(nev)

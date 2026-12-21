@@ -260,6 +260,8 @@ def irodai_muszakok(
             continue
         ido = mi["pentek"] if d.weekday() == 4 else mi["het"]
         for f in irodai:
+            if f.get("munkarend") == "csak_kartya":
+                continue
             nev = f["nev"]
             if d in tavollet_napok.get(nev, set()) or d in van_muszakja.get(nev, set()):
                 continue
