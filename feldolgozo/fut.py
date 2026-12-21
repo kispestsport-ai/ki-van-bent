@@ -165,6 +165,7 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
             "telephely": info["telephely"],
             "reszleg": info["reszleg"],
             "kell": kulcs in beall.get("mindig_kell", []),
+            "iroda": kulcs.startswith("iroda:"),
         }
 
     tel = titkos.get("telefonok", {})
@@ -173,6 +174,7 @@ def keszit(forras, beall: dict, titkos: dict, most: datetime) -> dict:
             "reszleg": {k: v for k, v in tel.get("reszleg", {}).items() if not k.startswith("_")},
             "szemely": {k: v for k, v in tel.get("szemely", {}).items() if not k.startswith("_")},
         },
+        "irodai_munkaido": beall["irodai_munkaido"],
         "frissitve": most.isoformat(timespec="minutes"),
         "forras": forrasok,
         "nevek": nevek,
