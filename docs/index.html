@@ -376,6 +376,11 @@ function rajzol() {
     if (!otthon.has(x.n)) otthon.set(x.n, new Set());
     otthon.get(x.n).add(x.b);
   }
+  for (const [n, b] of Object.entries(adat.otthon || {})) {
+    if (adat.blokkok[b].telephely !== telephely) continue;
+    if (!otthon.has(+n)) otthon.set(+n, new Set());
+    otthon.get(+n).add(b);
+  }
   const elhelyezett = new Set();
   const esem = esemenyek();
   const maiNap = isoNap(most);
@@ -401,7 +406,8 @@ function rajzol() {
       const sor = el("div");
       const kov = mai.filter(m => m.n === n && m.kd > most).sort((a, b) => a.kd - b.kd)[0];
       const szab = adat.tavol.some(t => t.n === n && t.d === maiNap);
-      const megj = kov ? "műszak " + hu.format(kov.kd) + "-tól" : (szab ? "a táblában szabadság" : "nincs beosztva");
+      const iroda = [...(otthon.get(n) || [])].some(b => adat.blokkok[b].iroda);
+      const megj = kov ? "műszak " + hu.format(kov.kd) + "-tól" : (szab ? "a táblában szabadság" : (iroda ? "" : "nincs beosztva"));
       sor.append(hivhato(adat.nevek[n], nev, "nev"), " ", el("span", "meddig", megj));
       sor.append(el("span", "jel ok", "belépett " + hu.format(st.ido)));
       lista.append(sor);
