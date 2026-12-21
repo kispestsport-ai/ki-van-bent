@@ -28,7 +28,7 @@ button,input{font:inherit}
 .fej{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto}
 .mezo{display:flex;align-items:center;gap:10px;padding:16px 22px;min-height:112px}
 .m-logo{background:#fff}
-.m-logo img{width:200px;height:auto;display:block}
+.m-logo img{height:56px;width:auto;display:block}
 .logo-szoveg{display:block;max-width:200px;font-family:var(--cim);font-weight:700;text-transform:uppercase;font-size:1.2rem;line-height:1.05;color:var(--mely);margin:0 0 14px}
 .m-kek{background:var(--mely);color:#fff;flex-direction:column;align-items:flex-start;justify-content:center}
 .m-zold{background:var(--tichy);color:#fff}
@@ -50,7 +50,7 @@ button,input{font:inherit}
   .fej{grid-template-columns:auto minmax(0,1fr)}
   .m-zold,.m-narancs{min-height:0;padding:10px 16px}
   .m-zold{grid-column:1 / 2}
-  .m-logo img{width:150px}
+  .m-logo img{height:44px}
 }
 @media (max-width:520px){
   .fej{grid-template-columns:1fr}
@@ -130,7 +130,7 @@ a.nev{color:inherit;text-decoration:underline;text-decoration-color:var(--szin);
 
 <div id="belepes" class="belepes rejtett">
   <form id="belepoUrlap" autocomplete="on">
-    <img src="logo.svg" alt="Kispesti Uszoda és Sportközpont" style="width:190px;display:block;margin:0 0 18px" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'logo-szoveg',textContent:this.alt}))">
+    <img src="logo.svg" alt="Kispesti Uszoda és Sportközpont" style="height:96px;width:auto;display:block;margin:0 0 18px" onerror="this.replaceWith(Object.assign(document.createElement('b'),{className:'logo-szoveg',textContent:this.alt}))">
     <h1>Ki van bent</h1>
     <p>Vezetői nézet: ki dolgozik most a telephelyeken.</p>
     <input type="text" name="username" value="vezetes" autocomplete="username" hidden>
@@ -387,7 +387,9 @@ function rajzol() {
   const palyak = $("palyak"); palyak.replaceChildren();
   const riaszt = [];
   for (const [nev, c] of rendezett) {
-    const mai = adat.muszakok.filter(m => c.idx.has(m.b) && m.vd > kezd && m.kd < veg);
+    // irodai dolgozó csak akkor számít bentnek, ha a kártyája szerint bent van
+    const mai = adat.muszakok.filter(m => c.idx.has(m.b) && m.vd > kezd && m.kd < veg)
+      .filter(m => !(ka && m.c === "irodai munkaidő" && m.kd <= most && !(ka.get(m.n) || {}).bent));
     const bent = mai.filter(m => m.kd <= most && most < m.vd);
     const bentN = new Set(bent.map(m => m.n));
     const kartyas = [...kBent].filter(([n]) => !bentN.has(n) && [...(otthon.get(n) || [])].some(b => c.idx.has(b)));
@@ -407,7 +409,8 @@ function rajzol() {
       const kov = mai.filter(m => m.n === n && m.kd > most).sort((a, b) => a.kd - b.kd)[0];
       const szab = adat.tavol.some(t => t.n === n && t.d === maiNap);
       const iroda = [...(otthon.get(n) || [])].some(b => adat.blokkok[b].iroda);
-      const megj = kov ? "műszak " + hu.format(kov.kd) + "-tól" : (szab ? "a táblában szabadság" : (iroda ? "" : "nincs beosztva"));
+      const megj = iroda ? hu.format(irodaiVege(st.ido)) + "-ig"
+        : (kov ? "műszak " + hu.format(kov.kd) + "-tól" : (szab ? "a táblában szabadság" : "nincs beosztva"));
       sor.append(hivhato(adat.nevek[n], nev, "nev"), " ", el("span", "meddig", megj));
       sor.append(el("span", "jel ok", "belépett " + hu.format(st.ido)));
       lista.append(sor);
