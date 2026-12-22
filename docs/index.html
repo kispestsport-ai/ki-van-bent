@@ -76,6 +76,7 @@ a.nev{color:inherit;text-decoration:underline;text-decoration-color:var(--szin);
 .palya h2 a.tel{font-family:var(--szoveg);text-transform:none;letter-spacing:0;font-weight:500;align-self:center}
 .bent .meddig{color:var(--sz60);font-size:.85rem;font-weight:400;white-space:nowrap}
 .senki,.kesobb{color:var(--sz60);font-size:.92rem}
+.kilepett{color:var(--sz60)}
 .jel{font-size:.8rem;font-weight:500;margin-left:6px;padding:1px 7px;border-radius:2px 9px 9px 2px;white-space:nowrap}
 .jel.ok{background:var(--sz10);color:var(--mely)}
 .jel.nem{background:var(--tabor);color:#fff}
@@ -390,7 +391,12 @@ function rajzol() {
     // irodai dolgozó csak akkor számít bentnek, ha a kártyája szerint bent van
     const mai = adat.muszakok.filter(m => c.idx.has(m.b) && m.vd > kezd && m.kd < veg)
       .filter(m => !(ka && m.c === "irodai munkaidő" && m.kd <= most && !(ka.get(m.n) || {}).bent));
-    const bent = mai.filter(m => m.kd <= most && most < m.vd);
+    // aki a beosztott műszakja alatt már kilépett, az nincs bent
+    const kilepett = [], bent = [];
+    for (const m of mai.filter(m => m.kd <= most && most < m.vd)) {
+      const st = ka && ka.get(m.n), t = ka && tenyleges(esem, m);
+      if (st && !st.bent && t && t.ki && t.ki <= most) kilepett.push([m, t.ki]); else bent.push(m);
+    }
     const bentN = new Set(bent.map(m => m.n));
     const kartyas = [...kBent].filter(([n]) => !bentN.has(n) && [...(otthon.get(n) || [])].some(b => c.idx.has(b)));
     for (const [n] of kartyas) elhelyezett.add(n);
@@ -429,10 +435,17 @@ function rajzol() {
         }
         lista.append(sor);
       }
-    } else if (!kartyas.length) {
+    }
+    for (const [m, ki] of kilepett) {
+      const sor = el("div", "kilepett");
+      sor.append(el("span", "nev", adat.nevek[m.n]), " ", el("span", "meddig", "beosztás " + hu.format(m.vd) + "-ig"));
+      sor.append(el("span", "jel nincs", "kilépett " + hu.format(ki)));
+      lista.append(sor);
+    }
+    if (!bent.length && !kartyas.length) {
       const kov = mai.filter(m => m.kd > most).sort((a, b) => a.kd - b.kd)[0];
       const s = el("div", "senki" + (c.kell ? " baj" : ""),
-        c.kell ? "Nincs beosztott " + nev.toLowerCase() + "!" : (kov ? "Most senki. Következő: " + adat.nevek[kov.n] + ", " + hu.format(kov.kd) : "Most senki"));
+        c.kell ? (kilepett.length ? "Nincs bent " : "Nincs beosztott ") + nev.toLowerCase() + "!" : (kov ? "Most senki. Következő: " + adat.nevek[kov.n] + ", " + hu.format(kov.kd) : "Most senki"));
       lista.append(s);
       if (c.kell) riaszt.push(nev);
     }
@@ -482,7 +495,7 @@ function rajzol() {
   if (!palyak.children.length) palyak.append(el("p", "senki", "Erre a napra ezen a telephelyen nincs beosztás."));
 
   const r = $("riasztas"); r.replaceChildren();
-  if (riaszt.length) r.append(el("div", "figyelmeztetes", "Ebben az időpontban nincs beosztva: " + riaszt.join(", ").toLowerCase() + ". Ellenőrizze az OLM-ben."));
+  if (riaszt.length) r.append(el("div", "figyelmeztetes", "Ebben az időpontban nincs bent: " + riaszt.join(", ").toLowerCase() + ". Ellenőrizze az OLM-ben."));
 
   // kártya szerint bent van, de a beosztás szerint most nem dolgozik
   const extra = $("extra"); extra.replaceChildren();
